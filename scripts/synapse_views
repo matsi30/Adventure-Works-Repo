@@ -1,0 +1,71 @@
+/*
+====================================================
+Create Views
+====================================================
+Script Purpose:
+  This script sets up the views for the data in the silver layer
+
+*/
+
+CREATE VIEW gold.calendar
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Calendar/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY1;
+
+
+
+CREATE VIEW gold.customer
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Customer',
+        FORMAT = 'PARQUET'
+    ) AS QUERY2;
+
+
+
+CREATE VIEW gold.product_subcategory
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Product_Subcategory/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY3;
+
+
+CREATE VIEW gold.products
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Products/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY4;
+
+
+CREATE VIEW gold.returns
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Returns/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY5;
+
+
+CREATE VIEW gold.sales
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Sales/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY6;
+
+CREATE VIEW gold.territories
+AS
+SELECT * FROM 
+    OPENROWSET(
+        BULK'https://projectstoragedatalake.dfs.core.windows.net/silver/Territories/',
+        FORMAT = 'PARQUET'
+    ) AS QUERY7;
