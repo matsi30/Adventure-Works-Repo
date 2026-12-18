@@ -1,0 +1,130 @@
+/*
+======================================================================
+Loading data and perfomring transformations
+======================================================================
+Script purpose:
+    This script is executed in Databricks after establishing a connection between Azure Data Lake Storage and Databricks.
+    The purpose is to read and load raw data from the Data Lake Storage Bronze layer into the Databricks environment. The script also contains transformation logic used to clean, process and structure the ingested data.
+    
+    Once the transformation process is complete, the processed data is written to the Silver layer.
+*/
+
+from pyspark.sql.functions import *
+from pyspark.sql.types import *
+from pyspark.sql.functions import *
+
+df = spark.read.format("csv").option("header","true").option("InferSchema","true").load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net")
+
+df = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Calender")
+
+df_cust = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Customers")
+
+df_prodcat = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Product_Categories")
+
+df_prodsub = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Product_Subcategories")
+
+df_prod = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Products")
+
+df_ret = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Returns")
+
+df_sales = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Sales*")
+
+df_terri = spark.read.format("csv")\
+    .option("header",True)\
+    .option("inferSchema", True)\
+    .load("abfss://bronze@projectstoragedatalake.dfs.core.windows.net/Territories")
+
+
+**Performing Transformations**
+
+df.display()
+df = df.withColumn('Month',month(col('Date')))\
+            .withColumn('Year',year(col('Date')))
+df.display()
+
+df.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Calendar')\
+    .save()
+
+df_cust.display()
+
+df_cust = df_cust.withColumn("FullName",concat_ws('',col('Prefix'),col('FirstName'),col('LastName')))
+df_cust.display()
+
+df_cust.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Customer')\
+    .save()
+
+display(df_prodsub)
+
+df_prodsub.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Product_Subcategory')\
+    .save()
+
+df_prod.display()
+
+df_prod = df_prod.withColumn('ProductSKU',split(col('ProductSKU'),'-')[0])\
+    .withColumn('ProductName',split(col('ProductName'),' ')[0])\
+df_prod.display()
+
+df_prod.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Products')\
+    .save()
+
+df_ret.display()
+
+df_ret.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Returns')\
+    .save()
+
+df_terri.display()
+
+df_terri.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Territories')\
+    .save()
+
+df_sales.display()
+
+df_sales = df_sales.withColumn('StockDate', to_timestamp(col('StockDate')))
+
+df_sales = df_sales.withColumn('OrderNumber', regexp_replace(col('OrderNumber'), 'S', 'T'))
+
+df_sales = df_sales.withColumn('multiply',col('OrderLineItem')*col('OrderQuantity'))
+
+df_sales.display()
+
+df_sales.write.format('parquet')\
+    .mode('append')\
+    .option('path','abfss://silver@projectstoragedatalake.dfs.core.windows.net/Sales')\
+    .save()
+
+**Performing Sales Analysis**
+
+df_sales.groupBy('OrderDate').agg(count("OrderNumber").alias('TotalOrder')).display()
