@@ -1,0 +1,11 @@
+/*
+====================================
+Create Schema
+====================================
+Script purpose:
+  This script sets up the gold schema within the database
+*/
+
+
+
+CREATE SCHEMA gold;
