@@ -32,3 +32,6 @@ The solution demonstrates how different Azure services can work together to buil
 - **Azure Databricks & PySpark**: Data transformation and processing
 - **Azure Synapse Analytics**: SQL schema and view creation
 - **Power BI**: Data visualisation and reporting
+
+Hi my name is Tinny Matsi and this is my first data engineering project.
+Project credit: **Ansh Lamba**
